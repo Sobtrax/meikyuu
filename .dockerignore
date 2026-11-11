@@ -1,0 +1,6 @@
+# Only send what the image needs (keeps .env, .venv, caches and build output out)
+*
+!*.py
+!requirements.txt
+!calc/PpCalc.csproj
+!calc/Program.cs

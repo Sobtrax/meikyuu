@@ -1,0 +1,12 @@
+services:
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      # .env may point these at local paths; inside the container they live in /data
+      USERS_FILE: /data/users.json
+      BEATMAP_CACHE_DIR: /data/cache/beatmaps
+    volumes:
+      - ./data:/data
+    init: true  # forwards stop signals and reaps the pp calculator process
+    restart: unless-stopped

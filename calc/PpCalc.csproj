@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- osu!'s own calculators. Bump this when osu! ships a new SR/pp update. -->
+  <PropertyGroup>
+    <OsuVersion>2026.1026.0</OsuVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ppy.osu.Game.Rulesets.Osu" Version="$(OsuVersion)" />
+    <PackageReference Include="ppy.osu.Game.Rulesets.Taiko" Version="$(OsuVersion)" />
+    <PackageReference Include="ppy.osu.Game.Rulesets.Catch" Version="$(OsuVersion)" />
+    <PackageReference Include="ppy.osu.Game.Rulesets.Mania" Version="$(OsuVersion)" />
+  </ItemGroup>
+
+</Project>

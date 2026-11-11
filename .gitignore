@@ -1,0 +1,26 @@
+# Secrets (copy env.example to .env)
+.env
+
+# Runtime data: account links, per-channel maps, downloaded .osu files, Docker volume
+users.json
+channel_maps.json
+cache/
+data/
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# .NET build output (calc/)
+calc/bin/
+calc/obj/
+calc/out/
+
+# Editors / tools
+.idea/
+.vscode/
+.claude/settings.local.json
+.claude/.cc-writes/
