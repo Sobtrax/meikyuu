@@ -13,17 +13,38 @@ Slash-command bot using the osu! API v2.
 
 With no `username`/`member`, commands use your linked account.
 
+### Music (YouTube)
+
+Only in servers the bot has been added to (not as a user app), since it has to join voice.
+
+| Command | What it does |
+|---|---|
+| `/play [query]` | Joins your voice channel if the bot isn't in one, queues `query` and starts playing. Without `query`, resumes the queue after `/stop` |
+| `/add query` | Adds to the queue without starting playback |
+| `/queue` | What's playing and the next 10 tracks |
+| `/skip` | Skips the current track |
+| `/clear` | Empties the queue (the current track keeps playing) |
+| `/stop` | Stops the current track. The queue is kept, `/play` continues it |
+| `/disconnect` | Leaves the voice channel and empties the queue |
+
+`query` is a YouTube video or playlist link, or search terms (the first result is used). Any link with
+`list=` queues the playlist, up to 100 tracks: a playlist page from the top, a video opened from a
+playlist (`watch?v=…&list=…`, `youtu.be/…?list=…`) from that video on, like YouTube plays it. Mixes work
+too. Private and deleted videos are skipped. Other sites aren't accepted.
+When the bot is in a voice channel, you have to be in that channel to control it.
+
 ## Setup
 
 1. Create an osu! OAuth app at <https://osu.ppy.sh/home/account/edit#oauth> (any callback URL).
 2. Create a Discord application + bot at <https://discord.com/developers/applications>.
    Under **Installation**, tick both **User Install** and **Guild Install**. Give User Install the
    `applications.commands` scope, and Guild Install `applications.commands` + `bot` with the
-   *Send Messages*, *Embed Links* and *Read Message History* permissions.
+   *Send Messages*, *Embed Links*, *Read Message History*, *Connect* and *Speak* permissions.
    Under **Bot → Privileged Gateway Intents**, turn on **Message Content Intent** (the bot won't start
    without it). It lets `/compare` see maps in other bots' and players' messages.
 
-3. Install and run:
+3. Install and run. Music needs [FFmpeg](https://ffmpeg.org) and [Deno](https://deno.com)
+   (yt-dlp uses it to get past YouTube's JavaScript challenges) on your `PATH`; the Docker image has both.
 
    ```bash
    python -m venv .venv && source .venv/bin/activate
@@ -60,7 +81,7 @@ and the bot (uid 1000) can't write to it. To pick up a new osu! pp update, bump 
 - **As a user app** (works everywhere, no bot in the server needed):
   `https://discord.com/oauth2/authorize?client_id=<APP_ID>&integration_type=1&scope=applications.commands`
 - **In a server**:
-  `https://discord.com/oauth2/authorize?client_id=<APP_ID>&integration_type=0&scope=applications.commands+bot&permissions=84992`
+  `https://discord.com/oauth2/authorize?client_id=<APP_ID>&integration_type=0&scope=applications.commands+bot&permissions=3230720`
 
 Either way, the commands work in servers, DMs and group DMs. Some differences when used as a user app
 in a server the bot isn't in:
@@ -89,6 +110,15 @@ API's star rating and only the pp the API reports.
 **When osu! ships a new SR/pp update**, bump `OsuVersion` in `calc/PpCalc.csproj` to the latest
 [ppy.osu.Game.Rulesets.Osu](https://www.nuget.org/packages/ppy.osu.Game.Rulesets.Osu) version and rebuild.
 The build is ~650 MB, mostly osu!'s native libraries.
+
+## Music
+
+For each track, yt-dlp downloads the audio and pipes it into FFmpeg; nothing is saved to disk.
+(FFmpeg can't fetch YouTube's stream URLs itself any more: YouTube answers 403.) If a track ends
+right away, the reason yt-dlp gave is in the log. To start quickly, playback reuses the lookup done when
+the track was queued, and the next track is looked up while the current one plays. Queues live in memory, so they're
+lost on restart. When YouTube stops working ("Sign in to confirm you're not a bot", missing formats),
+it's almost always fixed by updating yt-dlp: `pip install -U yt-dlp`, or `docker compose build --no-cache`.
 
 ## User config
 

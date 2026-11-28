@@ -14,15 +14,19 @@ RUN dotnet publish -c Release -a "$(cat /arch)" --self-contained false --no-rest
 # --- .NET runtime, copied into the Python image below
 FROM mcr.microsoft.com/dotnet/runtime:10.0 AS dotnet
 
+# --- deno: yt-dlp needs a JavaScript runtime to solve YouTube's challenges
+FROM denoland/deno:bin AS deno
+
 # --- bot
 FROM python:3.14-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libstdc++6 \
+ && apt-get install -y --no-install-recommends libstdc++6 ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=dotnet /usr/share/dotnet /usr/share/dotnet
 RUN ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet
+COPY --from=deno /deno /usr/local/bin/deno
 
 WORKDIR /app
 COPY requirements.txt ./

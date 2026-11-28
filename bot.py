@@ -1,4 +1,4 @@
-"""osu! Discord bot: /link, /unlink, /recent, /compare (osu! API v2)."""
+"""osu! Discord bot: /link, /unlink, /recent, /compare (osu! API v2), plus YouTube music (music.py)."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from discord.utils import escape_markdown
 from dotenv import load_dotenv
 
 import formatting as fmt
+import music
 import pp
 from channel_maps import ChannelMaps
 from osu_api import OsuAPI, OsuAPIError
@@ -60,10 +61,11 @@ class OsuBot(discord.Client):
         self._diff_cache: OrderedDict[str, dict] = OrderedDict()
         self.beatmap_files = pp.BeatmapFiles(api, cache_dir)
         self.calculator = calculator
+        self.music = music.Music(self)
 
     async def setup_hook(self) -> None:
         await self.api.start()
-        for cmd in (link, unlink, recent, compare, compare_message, top):
+        for cmd in (link, unlink, recent, compare, compare_message, top, *music.COMMANDS):
             self.tree.add_command(cmd)
         self.tree.on_error = on_app_command_error
 
@@ -74,6 +76,8 @@ class OsuBot(discord.Client):
             await self.tree.sync(guild=discord.Object(id=self.guild_id))
 
     async def close(self) -> None:
+        for guild in [g for g in self.guilds if g.voice_client]:
+            await self.music.disconnect(guild)
         await self.calculator.close()
         await self.api.close()
         await super().close()
@@ -82,6 +86,11 @@ class OsuBot(discord.Client):
         log.info("Logged in as %s (%s)", self.user, getattr(self.user, "id", "?"))
         if not self.calculator.available():
             log.warning("pp calculator isn't built (see README): no pp for fails/unranked maps, if-FC or SS pp")
+
+    async def on_voice_state_update(
+        self, member: discord.Member, before: discord.VoiceState, after: discord.VoiceState
+    ) -> None:
+        await self.music.on_voice_state_update(member, before, after)
 
     # ------------------------------------------------------------ helpers
 
@@ -686,7 +695,7 @@ async def on_app_command_error(
     interaction: discord.Interaction, error: app_commands.AppCommandError
 ) -> None:
     original = getattr(error, "original", error)
-    if isinstance(original, UserFacingError):
+    if isinstance(original, (UserFacingError, music.MusicError)):
         msg = str(original)
     elif isinstance(original, OsuAPIError):
         log.warning("osu! API error: %s", original)

@@ -1,3 +1,7 @@
-discord.py>=2.3
+discord.py[voice]>=2.7
+# davey 0.2 needs prepare/execute_transition calls discord.py 2.7.1 doesn't make: voice connects but is silent
+davey>=0.1,<0.2
 aiohttp>=3.9
 python-dotenv>=1.0
+# YouTube changes often: rebuild/upgrade regularly (pip install -U yt-dlp)
+yt-dlp[default]>=2025.11
